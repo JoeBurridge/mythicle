@@ -425,12 +425,8 @@ input{flex:1;font:600 17px Manrope;min-height:56px;border-radius:999px;border:2p
 .hint{color:var(--mute);font-size:14px;margin:6px 4px 0}.hint span:not(:empty){color:var(--bad);font-weight:700;margin-right:4px}
 .wrong{min-height:30px;margin:10px 4px 0;color:var(--bad);font:900 20px Unbounded;opacity:0;transition:opacity .15s}.wrong.on{opacity:1}.wrong span{font:600 15px Manrope;color:var(--mute);margin-left:6px}
 .wrong.near{color:var(--r)}
-.hbox{margin:12px 4px 0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.hbtn{min-height:40px;padding:0 16px;border-radius:999px;border:2px dashed var(--line);background:transparent;color:var(--ink);font:700 15px Manrope;cursor:pointer}
-.hbtn small{color:var(--mute);font-weight:600}.hbtn:hover{border-style:solid}.hbtn[disabled]{display:none}
-.htxt{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px;animation:pop .3s both}.htxt:empty{display:none}
-.htxt div+div{margin-top:6px}.pat{font:700 17px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;white-space:pre-wrap}
-.mtxt{font:700 12px Manrope;padding:1px 4px;border-radius:6px;background:var(--bg3)}.htxt .ms-cost{font-size:.9em;margin:0 1px}
+.def{margin:-6px 18px 18px;padding:10px 14px;border-radius:14px;background:var(--bg3);font-size:15px;line-height:1.45;color:var(--ink)}.def b{font-weight:800}.def .ms-cost{font-size:.85em;margin:0 1px}
+.mtxt{font:700 12px Manrope;padding:1px 4px;border-radius:6px;background:var(--bg3)}
 .suggs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 4px 0}.suggs:empty{display:none}
 .sg{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--r);background:var(--bg2);color:var(--ink);font-weight:700;font-size:15px;animation:pop .3s both}
 .sg:hover,.sg:focus-visible{background:var(--r);color:#1a1408;outline:none}
@@ -553,7 +549,7 @@ function home(){const played=S.res.length;const done=played>=PER;
  <div class="cta"><button class="btn" id="go"><i class="ms ms-tap"></i>${done?'See today\'s results':played?'Continue today\'s run':'Play today\'s five'}</button>
  <span class="sub">${done?'Come back after midnight for new prompts.':'5 prompts · 25 seconds each · same for everyone today'}</span></div></section>
  <section class="rules"><h3>Scored by EDHREC inclusion rank</h3>Points come from how many Commander decks run your card, using its <b>EDHREC inclusion rank</b>. Every valid answer to a prompt is lined up from the most-included card to the least, and your spot on that line is your score. Keyword and type prompts rank by how many cards have that keyword or type.
- <ul><li>The most-included answer scores 1 point. The least-included scores 100.</li><li>Cards banned in Commander don't count. Guess one and it gets flagged as banned, but you can keep guessing.</li><li>Wrong guesses cost nothing but time. If the clock runs out with nothing valid, that prompt scores 0.</li><li>Stuck? Tap <b>Hint</b>. The first shows one answer's card type and mana cost (that prompt then scores ×0.75), and the second shows its letter pattern (×0.5).</li><li>Typing is forgiving: case, punctuation, accents and typos are fine, and if you're close (or only type the first word) you'll get “did you mean” suggestions. Legends can go by first name, like “Jace”.</li></ul>
+ <ul><li>The most-included answer scores 1 point. The least-included scores 100.</li><li>Cards banned in Commander don't count. Guess one and it gets flagged as banned, but you can keep guessing.</li><li>Wrong guesses cost nothing but time. If the clock runs out with nothing valid, that prompt scores 0.</li><li>Keyword and rules-text prompts come with a reminder of what that keyword or mechanic does.</li><li>Typing is forgiving: case, punctuation, accents and typos are fine, and if you're close (or only type the first word) you'll get “did you mean” suggestions. Legends can go by first name, like “Jace”.</li></ul>
  <div class="tiers">${TIERS.map(t=>`<span>${t.emo} ${t.name}${t.min?' '+t.min+'+':''}</span>`).join('')}</div></section>`;
  // fix ring placement: position each pip on the circle using the ring's own size
  const ringEl=app.querySelector('.ring');const place=()=>{const R=ringEl.clientWidth/2*0.88;[...ringEl.children].forEach((el,i)=>{const a=(i*72-90)*Math.PI/180;el.style.transform=`translate(${Math.cos(a)*R}px,${Math.sin(a)*R}px)`})};place();
@@ -572,22 +568,15 @@ function play(){if(S.res.length>=PER)return results();
  app.innerHTML=`<article class="card" style="--c1:${L.c1};--c2:${L.c2}"><div class="inner"><div class="bar"><b>Prompt ${qi+1} of ${PER}</b><div class="steps">${Array.from({length:PER},(_,i)=>`<i class="${i<=qi?'on':''}"></i>`).join('')}</div></div>
  <div class="art">${pic}<div class="timer" id="tm" aria-live="polite"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#d8d2c8"/><circle id="ring" cx="20" cy="20" r="16" fill="none" stroke="var(--acc)" stroke-width="4" stroke-dasharray="100.5" stroke-dashoffset="0" stroke-linecap="round"/></svg><span id="secs">${SECS}</span></div></div>
  <div class="kind"><i class="ms ms-${L.icon}"></i>${L.kind} · ${cat.n} valid answers · ${cat.k==='card'?'scored by EDHREC inclusion':'scored by card count'}</div>
- <div class="text">${esc(cat.q)}</div></div></article>
+ <div class="text">${esc(cat.q)}</div>${cat.d?`<div class="def">${manaHTML(esc(cat.d))}</div>`:''}</div></article>
  <form id="f" autocomplete="off"><input id="in" placeholder="Type your answer" aria-label="Your answer" autocapitalize="off" spellcheck="false"><button class="btn" aria-label="Cast answer"><i class="ms ms-tap"></i>Cast</button></form>
  <p class="wrong" id="wrong" role="status" aria-live="assertive"></p><div class="suggs" id="sugg"></div>
- <div class="hbox"><button type="button" class="hbtn" id="hb">💡 Hint <small>· scores ×0.75</small></button><div class="htxt" id="ht"></div></div>
  <p class="hint"><span id="tries"></span> Keep guessing until one counts or time runs out. Whatever you've typed is cast automatically at zero.</p>`;
  const inp=document.getElementById('in');inp.focus();
  const tick=()=>{left=Math.max(0,SECS-(Date.now()-t0)/1000);document.getElementById('secs').textContent=Math.ceil(left);
   document.getElementById('ring').style.strokeDashoffset=100.5*(1-left/SECS);document.getElementById('tm').classList.toggle('low',left<=5);if(left<=0)submit(true)};
  clearInterval(timer);timer=setInterval(tick,200);
- let sent=false;const tries=[];const wr=document.getElementById('wrong');let hu=0;
- const hb=document.getElementById('hb'),ht=document.getElementById('ht');
- hb.onclick=()=>{if(sent||hu>=2)return;hu++;const H=cat.hint;let line='';
-  if(hu===1)line=cat.k==='card'?`One answer is ${/^[AEIOU]/.test(H.t)?'an':'a'} <b>${esc(H.t)}</b>${H.m?` costing ${manaHTML(H.m)}`:' with no mana cost'}.`:`One answer appears on <b>${H.c}</b> card${H.c===1?'':'s'}.`;
-  else line=`It looks like <span class="pat">${esc(H.p)}</span>`;
-  ht.insertAdjacentHTML('beforeend',`<div>${line}</div>`);
-  if(hu===1)hb.innerHTML='💡 Another hint <small>· scores ×0.5</small>';else hb.disabled=true;inp.focus()};
+ let sent=false;const tries=[];const wr=document.getElementById('wrong');
  const shake=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
  function submit(auto){if(sent)return;const g=inp.value.trim();if(!g&&!auto){shake(inp);return}
   const bn=g?banned(cat,g):null;const m=g&&!bn?match(cat,g):null;
@@ -599,7 +588,7 @@ function play(){if(S.res.length>=PER)return results();
   if(!m&&!auto){tries.push(bn?bn+' (banned)':g);wr.innerHTML=bn?`Banned in Commander <span>${esc(bn)}</span>`:`Wrong answer <span>“${esc(g)}”</span>`;wr.classList.add('on');shake(wr);shake(inp);inp.value='';inp.focus();
    document.getElementById('tries').textContent=tries.length===1?'1 wrong guess':tries.length+' wrong guesses';return}
   if(g&&!m)tries.push(bn?bn+' (banned)':g);
-  sent=true;clearInterval(timer);const fac=[1,.75,.5][hu];S.res.push({id:cat.id,g:m?g:'',m:m?m[0]:null,p:m?Math.max(1,Math.round(m[1]*fac)):0,base:m?m[1]:0,h:hu,rk:m?m[2]:null,t:Math.round(SECS-left),w:tries});S.started=false;save();reveal(qi)}
+  sent=true;clearInterval(timer);S.res.push({id:cat.id,g:m?g:'',m:m?m[0]:null,p:m?m[1]:0,rk:m?m[2]:null,t:Math.round(SECS-left),w:tries});S.started=false;save();reveal(qi)}
  document.getElementById('f').onsubmit=e=>{e.preventDefault();submit(false)}}
 // Commander-banned cards are never valid; an exact hit on one is flagged, and a near-miss only counts as banned if nothing valid is close
 function banned(cat,g){if(!cat.b)return null;const n=norm(g);if(!n)return null;const ex=lookBan(cat,n);if(ex)return ex;if(match(cat,g))return null;
@@ -619,20 +608,19 @@ function suggest(cat,g){const n=norm(g);if(n.length<3)return[];const gt=n.split(
  for(const [,k] of cand){if(out.length>=3)break;const r=lookup(cat,k);if(r&&!out.includes(r[0]))out.push(r[0])}return out}
 const MSYM=new Set('0 1 10 100 1000000 11 12 13 14 15 16 17 18 19 2 20 3 4 5 6 7 8 9 artifact b battle bg br c chaos creature e enchantment g gu gw infinity instant land multicolor p planeswalker r rg rw s saga sorcery tap u ub untap ur w wb wu x'.trim().split(' '));
 function manaHTML(m){return m.replace(/\{([^}]+)\}/g,(_,s)=>{const k=s.toLowerCase().replace('/','');return MSYM.has(k)?`<i class="ms ms-${k} ms-cost"></i>`:`<span class="mtxt">${esc(s)}</span>`})}
-function hintName(cat){const [,mask]=fp(SALT,cat.id,'hint');return NAMES[cat.k][(cat.hint.i^mask)>>>0]||'?'}
 function revealList(cat){return cat.r.map((e,i)=>{const [,mask]=fp(SALT,cat.id,'reveal',String(i));return[NAMES[cat.k][(e[0]^mask)>>>0]||'?',e[1],e[2]]})}
 function countUp(el,to){const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/700);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function reveal(qi){const cat=Q[qi],r=S.res[qi],t=tierOf(r.p);
  const rl=revealList(cat),common=rl.slice(0,5),deep=rl.slice(5);
  app.innerHTML=`<article class="result"><div class="sub">${esc(cat.q)}</div>
  <div class="score" style="margin-top:8px"><span id="sc">0</span> <small style="font-size:.35em">pts</small></div>
- <div class="tier">${gem(r.p)} ${t.name}${r.m?` · <span>${esc(r.m)}</span>`:' · out of time'}</div>${r.m&&r.rk!=null?`<div class="sub" style="margin-top:4px">${cat.k==='card'?(r.rk?`EDHREC inclusion rank #${r.rk.toLocaleString()} across all cards`:'No EDHREC rank (barely played), so it scores top marks'):`Appears on ${r.rk} card${r.rk===1?'':'s'}`}</div>`:''}${r.h?`<div class="sub" style="margin-top:6px">💡 ${r.h} hint${r.h>1?'s':''} used${r.m?` · ${r.base} pts ×${[1,.75,.5][r.h]}`:''} · hint card: ${esc(hintName(cat))}</div>`:''}${r.w&&r.w.length?`<div class="sub" style="margin-top:6px">Wrong guesses: ${r.w.map(esc).join(', ')}</div>`:''}
+ <div class="tier">${gem(r.p)} ${t.name}${r.m?` · <span>${esc(r.m)}</span>`:' · out of time'}</div>${r.m&&r.rk!=null?`<div class="sub" style="margin-top:4px">${cat.k==='card'?(r.rk?`EDHREC inclusion rank #${r.rk.toLocaleString()} across all cards`:'No EDHREC rank (barely played), so it scores top marks'):`Appears on ${r.rk} card${r.rk===1?'':'s'}`}</div>`:''}${r.w&&r.w.length?`<div class="sub" style="margin-top:6px">Wrong guesses: ${r.w.map(esc).join(', ')}</div>`:''}
  <div class="lists"><div><h4>Most played (low points)</h4><ol>${common.map(a=>`<li>${esc(a[0])} <span>${a[1]} pts · ${stat(cat,a)}</span></li>`).join('')}</ol></div>
  <div><h4>Deepest cuts (high points)</h4><ol>${deep.map(a=>`<li>${esc(a[0])} <span>${a[1]} pts · ${stat(cat,a)}</span></li>`).join('')}</ol></div></div></article>
  <div class="row" style="margin-top:16px"><button class="btn" id="nx">${qi+1<PER?'Next prompt':'See my results'}</button></div>`;
  countUp(document.getElementById('sc'),r.p);
  const b=document.getElementById('nx');b.focus();b.onclick=()=>qi+1<PER?play():results()}
-function shareText(){const tot=S.res.reduce((a,r)=>a+r.p,0),hn=S.res.reduce((a,r)=>a+(r.h||0),0);return`Mythicle · Day ${dayNum()} · ${tot}/${PER*100}${hn?' · 💡'+hn:''}\n${S.res.map(r=>tierOf(r.p).emo).join('')}\nhttps://mythicle.xyz`}
+function shareText(){const tot=S.res.reduce((a,r)=>a+r.p,0);return`Mythicle · Day ${dayNum()} · ${tot}/${PER*100}\n${S.res.map(r=>tierOf(r.p).emo).join('')}\nhttps://mythicle.xyz`}
 function results(){const tot=S.res.reduce((a,r)=>a+r.p,0);
  app.innerHTML=`<section class="result" style="text-align:center"><div class="sub">Day ${dayNum()} total</div><div class="score" style="font-size:clamp(60px,18vw,88px)" id="tot">0</div><div class="sub">out of ${PER*100}</div>
  <div class="strip">${S.res.map((r,i)=>`<div style="animation-delay:${.1+i*.08}s">${gem(r.p)}<b>${r.p}</b></div>`).join('')}</div>
