@@ -424,7 +424,7 @@ form{display:flex;gap:8px;margin-top:16px}
 input{flex:1;font:600 17px Manrope;min-height:56px;border-radius:999px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);padding:0 20px}
 .hint{color:var(--mute);font-size:14px;margin:6px 4px 0}.hint span:not(:empty){color:var(--bad);font-weight:700;margin-right:4px}
 .wrong{min-height:30px;margin:10px 4px 0;color:var(--bad);font:900 20px Unbounded;opacity:0;transition:opacity .15s}.wrong.on{opacity:1}.wrong span{font:600 15px Manrope;color:var(--mute);margin-left:6px}
-.wrong.near{color:var(--r)}
+.wrong.near{color:var(--r)}.wrong .why{display:block;margin:4px 0 0;font-size:14px;line-height:1.35}
 .def{margin:-6px 18px 18px;padding:10px 14px;border-radius:14px;background:var(--bg3);font-size:15px;line-height:1.45;color:var(--ink)}.def b{font-weight:800}.def .ms-cost{font-size:.85em;margin:0 1px}
 .mtxt{font:700 12px Manrope;padding:1px 4px;border-radius:6px;background:var(--bg3)}
 .suggs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 4px 0}.suggs:empty{display:none}
@@ -601,9 +601,9 @@ async function play(){if(S.res.length>=PER)return results();
    sb.innerHTML=sg.map(s=>`<button type="button" class="sg">${esc(s)}</button>`).join('');
    sb.querySelectorAll('.sg').forEach((b,i)=>b.onclick=()=>{inp.value=sg[i];sb.innerHTML='';submit(false)});return}
   sb.innerHTML='';wr.classList.remove('near');
-  tries.push(bn?bn+' (banned)':g);
+  const cd=!bn&&r.card?r.card.name+' · '+r.card.info:null;tries.push(bn?bn+' (banned)':cd||g);
   if(auto)return miss();
-  wr.innerHTML=bn?`Banned in Commander <span>${esc(bn)}</span>`:`Wrong answer <span>“${esc(g)}”</span>`;wr.classList.add('on');shake(wr);shake(inp);inp.value='';inp.focus();
+  wr.innerHTML=bn?`Banned in Commander <span>${esc(bn)}</span>`:(cd?`Wrong answer <span class="why">${esc(cd)}</span>`:`Wrong answer <span>“${esc(g)}”</span>`);wr.classList.add('on');shake(wr);shake(inp);inp.value='';inp.focus();
   document.getElementById('tries').textContent=tries.length===1?'1 wrong guess':tries.length+' wrong guesses'}
  document.getElementById('f').onsubmit=e=>{e.preventDefault();submit(false)}}
 const stat=(cat,a)=>cat.k==='card'?(a[2]?'EDHREC #'+a[2].toLocaleString():'no EDHREC rank'):`on ${a[2]} card${a[2]===1?'':'s'}`;
@@ -626,7 +626,7 @@ function reveal(qi){const cat=Q[qi],r=S.res[qi],t=tierOf(r.p);
  const rl=r.rv||[],common=rl.slice(0,5),deep=rl.slice(5);
  app.innerHTML=`<article class="result"><div class="sub">${esc(cat.q)}</div>
  <div class="score" style="margin-top:8px"><span id="sc">0</span> <small style="font-size:.35em">pts</small></div>
- <div class="tier">${gem(r.p)} ${t.name}${r.m?` · <span>${esc(r.m)}</span>`:' · out of time'}</div>${r.m&&r.rk!=null?`<div class="sub" style="margin-top:4px">${cat.k==='card'?(r.rk?`EDHREC inclusion rank #${r.rk.toLocaleString()} across all cards`:'No EDHREC rank (barely played), so it scores top marks'):`Appears on ${r.rk} card${r.rk===1?'':'s'}`}</div>`:''}${r.w&&r.w.length?`<div class="sub" style="margin-top:6px">Wrong guesses: ${r.w.map(esc).join(', ')}</div>`:''}
+ <div class="tier">${gem(r.p)} ${t.name}${r.m?` · <span>${esc(r.m)}</span>`:' · out of time'}</div>${r.m&&r.rk!=null?`<div class="sub" style="margin-top:4px">${cat.k==='card'?(r.rk?`EDHREC inclusion rank #${r.rk.toLocaleString()} across all cards`:'No EDHREC rank (barely played), so it scores top marks'):`Appears on ${r.rk} card${r.rk===1?'':'s'}`}</div>`:''}${r.w&&r.w.length?`<div class="sub" style="margin-top:6px">Wrong guesses:<br>${r.w.map(esc).join('<br>')}</div>`:''}
  ${rl.length?`<div class="lists"><div><h4>Most played (low points)</h4><ol>${common.map(a=>`<li>${esc(a[0])} <span>${a[1]} pts · ${stat(cat,a)}</span></li>`).join('')}</ol></div>
  <div><h4>Deepest cuts (high points)</h4><ol>${deep.map(a=>`<li>${esc(a[0])} <span>${a[1]} pts · ${stat(cat,a)}</span></li>`).join('')}</ol></div></div>`:''}</article>
  <div class="row" style="margin-top:16px"><button class="btn" id="nx">${qi+1<PER?'Next prompt':'See my results'}</button></div>`;
